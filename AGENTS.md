@@ -28,6 +28,11 @@ Export
 - `SpacerLayout.PAPERS` defines sheet dimensions; document layouts carry `paper`, `width`, `height` (sheet height), and `contentHeight` (total flow height). Spacer coordinates stay in source units across paper changes.
 - Note: Continuous flow across source pages is enabled by default in Paginated mode; the explicit toggle was removed for simplicity.
 
+## Deploy
+- From the clone, run `vercel deploy --prod --yes`, then `node scripts/indexnow.mjs` (Node 18+).
+- Keep the root `<key>.txt` file in the deploy; it is the public IndexNow key.
+- Run `node scripts/indexnow.mjs --dry-run` to preview the sitemap submission payload.
+
 ## Coding Style & Naming Conventions
 - JavaScript: ES6+, 4‑space indent, semicolons, camelCase for variables/functions, PascalCase for classes (`PDFAnswerSpacer`).
 - CSS: kebab‑case class names (`.pdf-viewer`, `.spacer-label`), keep selectors shallow and reuse existing utility patterns (`.btn`, `.header`).

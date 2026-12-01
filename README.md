@@ -79,7 +79,9 @@ Browser sanity checks:
 
 ## Hosting and SEO
 
-Production is the existing Vercel project, explicitly chosen by the owner, at `https://www.pdfspacer.com/`. No build command is required. `vercel.json` serves clean URLs, redirects `/demo` to `/guide`, and revalidates static assets. The former worksheet-lines and blank-page guides redirect permanently to `/guide#worksheets` and `/guide#every-page`. Vercel project domain settings permanently redirect the apex domain and `pdfspacer.vercel.app` to `www.pdfspacer.com` (308). `.vercelignore` excludes environment files, local project metadata, documentation and tests.
+Production is the existing Vercel project, explicitly chosen by the owner, at `https://www.pdfspacer.com/`. No build command is required. `vercel.json` serves clean URLs, redirects `/demo` to `/guide`, and revalidates static assets. The former worksheet-lines and blank-page guides redirect permanently to `/guide#worksheets` and `/guide#every-page`. Vercel project domain settings permanently redirect the apex domain and `pdfspacer.vercel.app` to `www.pdfspacer.com` (308).
+
+Deploy from the clone with `vercel deploy --prod --yes`, then run `node scripts/indexnow.mjs` (Node 18+); `--dry-run` previews the payload, and the public root key file must remain in the deploy.
 
 The homepage opens directly to the PDF workspace, with a file picker, drop area and sample. A compact help disclosure and the linked guide explain PDF spacing without a separate marketing page. Metadata, canonical tags, sitemap, Open Graph image and JSON-LD must use the same public host. Do not invent reviews, ratings or create duplicate pages for keyword variations.
 
