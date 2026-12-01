@@ -101,6 +101,30 @@ for (const loc of sitemap) {
 }
 report(`Sitemap files and canonicals (${sitemap.length} URLs)`, sitemapErrors);
 
+const descriptionErrors = [];
+const descriptionWarnings = [];
+for (const loc of sitemap) {
+    try {
+        const path = fileFor(new URL(loc).pathname);
+        if (!path) throw new Error('Missing sitemap page');
+        const meta = tags(markup(read(path))).filter(tag => /^<meta\b/i.test(tag)).map(attributes);
+        const descriptions = meta.filter(attrs => attrs.name?.toLowerCase() === 'description');
+        if (descriptions.length !== 1) throw new Error(`Expected one meta description, found ${descriptions.length}`);
+        const description = descriptions[0].content ?? '';
+        const length = [...description].length;
+        if (length < 50 || length > 200) descriptionErrors.push(`${path}: meta description has ${length} characters (expected 50–200)`);
+        else if (length > 160) descriptionWarnings.push(`${path}: meta description has ${length} characters (recommended maximum 160)`);
+        if (!meta.some(attrs => attrs.property?.toLowerCase() === 'og:description')) descriptionErrors.push(`${path}: missing og:description`);
+    } catch (error) {
+        descriptionErrors.push(`${loc}: ${error.message}`);
+    }
+}
+report(`Sitemap meta descriptions (${sitemap.length} pages)`, descriptionErrors);
+if (descriptionWarnings.length) {
+    console.log(`WARN Sitemap meta descriptions (${descriptionWarnings.length} warnings)`);
+    for (const warning of descriptionWarnings) console.log(`  ${warning}`);
+}
+
 const guideIds = new Set(tags(markup(read('guide.html'))).map(attributes).map(attrs => attrs.id).filter(Boolean));
 const linkErrors = [];
 const fragmentErrors = [];
