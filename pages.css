@@ -32,3 +32,6 @@ figcaption { font-size: 14px; color: #5b6b7a; margin-top: 8px; }
 table { width: 100%; border-collapse: collapse; margin: 24px 0; }
 caption { text-align: left; margin-bottom: 8px; }
 th, td { padding: 8px; border-bottom: 1px solid #dce1d9; text-align: left; }
+
+[dir="rtl"] ol, [dir="rtl"] ul { padding-left: 0; padding-right: 24px; }
+[dir="rtl"] footer a { white-space: nowrap; }

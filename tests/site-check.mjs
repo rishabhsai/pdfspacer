@@ -101,6 +101,57 @@ for (const loc of sitemap) {
 }
 report(`Sitemap files and canonicals (${sitemap.length} URLs)`, sitemapErrors);
 
+const hreflangErrors = [];
+const languagePages = new Map();
+for (const loc of sitemap) {
+    try {
+        const path = fileFor(new URL(loc).pathname);
+        if (!path) throw new Error('Missing sitemap page');
+        const pageTags = tags(markup(read(path)));
+        const links = pageTags.filter(tag => /^<link\b/i.test(tag)).map(attributes);
+        const alternates = links.filter(attrs => attrs.rel?.split(/\s+/).includes('alternate') && attrs.hreflang !== undefined);
+        const pairs = alternates.map(({ hreflang, href }) => [hreflang, href]);
+        languagePages.set(loc, {
+            path,
+            pairs,
+            signature: JSON.stringify([...pairs].sort(([a], [b]) => a.localeCompare(b))),
+            canonical: links.find(attrs => attrs.rel?.split(/\s+/).includes('canonical'))?.href,
+            lang: attributes(pageTags.find(tag => /^<html\b/i.test(tag)) ?? '').lang ?? ''
+        });
+    } catch (error) {
+        hreflangErrors.push(`${loc}: ${error.message}`);
+    }
+}
+let languagePageCount = 0;
+for (const page of languagePages.values()) {
+    if (!page.pairs.length) continue;
+    languagePageCount++;
+    const seen = new Set();
+    for (const [language, href] of page.pairs) {
+        if (!language || seen.has(language)) hreflangErrors.push(`${page.path}: empty or duplicate hreflang ${language}`);
+        seen.add(language);
+        try {
+            const url = new URL(href);
+            if (url.origin !== origin || !sitemap.includes(href)) throw new Error('expected an absolute www.pdfspacer.com sitemap URL');
+            const target = languagePages.get(href);
+            if (!target || target.signature !== page.signature) {
+                hreflangErrors.push(`${page.path}: alternate set differs at ${href}`);
+            }
+        } catch (error) {
+            hreflangErrors.push(`${page.path}: alternate ${language} (${href}): ${error.message}`);
+        }
+    }
+    const self = page.pairs.filter(([language, href]) => language !== 'x-default' && href === page.canonical);
+    if (!self.length) hreflangErrors.push(`${page.path}: canonical missing from language alternates`);
+    const primary = page.lang.toLowerCase().split('-')[0];
+    for (const [language] of self) {
+        if (!primary || language.toLowerCase().split('-')[0] !== primary) {
+            hreflangErrors.push(`${page.path}: html lang ${page.lang} does not match self hreflang ${language}`);
+        }
+    }
+}
+report(`Hreflang reciprocity (${languagePageCount} pages)`, hreflangErrors);
+
 const descriptionErrors = [];
 const descriptionWarnings = [];
 for (const loc of sitemap) {
